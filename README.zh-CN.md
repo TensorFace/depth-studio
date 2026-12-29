@@ -6,9 +6,9 @@
 
 打开 App，下载基础模型即可开始预览，无需配置 Python 环境或自行编译。界面采用 SwiftUI，Core ML 和 Metal 在 Apple 芯片 Mac 上本地处理画面。
 
-![Depth Studio 在 macOS 上并排显示广场喷泉原图和 Depth Pro 2 B 估算的彩色深度图](docs/images/depth-studio-depth-pro-2-zh-CN.webp)
+![鸟群飞过广场，左侧为原视频，右侧为 Depth Pro 2 S 实时生成的深度图](docs/images/depth-studio-live-zh-CN.gif)
 
-*Depth Studio 对照模式截图。测试版将 [Apple 仓库的示例照片](https://github.com/apple-aiml-research/ml-depth-pro-2/blob/aa389cbb0b74341664ed663a0966c859905cd6c0/assets/example.jpg) 作为相机帧输入，右侧是 Depth Pro 2 B 生成的深度图。分辨率为 1280 × 720 时，喷泉标记处的估计深度为 11.69 米。*
+*将 [Apple 示例视频](https://github.com/apple-aiml-research/ml-depth-pro-2/blob/aa389cbb0b74341664ed663a0966c859905cd6c0/assets/example.mp4) 按原速送入 Depth Studio 的实时推理流程，使用 Depth Pro 2 S，分辨率为 640 × 360。近处的喷泉呈暖色，较远的建筑呈蓝色。GIF 以约 15 帧/秒循环播放。*
 
 Depth Studio 是基于[上游 Swift 示例](https://github.com/apple-aiml-research/ml-depth-pro-2/tree/aa389cbb0b74341664ed663a0966c859905cd6c0/demo) 独立开发的科研工具，与 Apple 无隶属关系，未经 Apple 背书。
 
@@ -21,6 +21,10 @@ Depth Studio 是基于[上游 Swift 示例](https://github.com/apple-aiml-resear
 3. 选择摄像头、模型和分辨率，建议从 **S 和 640 × 360** 开始。点击「开始运行」并允许相机访问。待机页右上角的地球菜单可以切换简体中文、英语或跟随系统。
 
 拖动中线调整两边宽度，双击恢复等分。移动鼠标查看沿镜头朝向的估计深度，单位为米。单击固定测点，再次单击取消。测点固定在画面坐标上，物体移动时不会跟随。焦距和场景变化都会影响估计值。
+
+![Depth Studio 在 macOS 上并排显示广场喷泉原图和 Depth Pro 2 B 估算的彩色深度图](docs/images/depth-studio-depth-pro-2-zh-CN.webp)
+
+*Depth Studio 对照模式截图。测试版将 [Apple 仓库的示例照片](https://github.com/apple-aiml-research/ml-depth-pro-2/blob/aa389cbb0b74341664ed663a0966c859905cd6c0/assets/example.jpg) 作为相机帧输入，右侧是 Depth Pro 2 B 生成的深度图。分辨率为 1280 × 720 时，喷泉标记处的估计深度为 11.69 米。*
 
 | 操作 | 快捷键 |
 | --- | --- |

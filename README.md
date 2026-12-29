@@ -6,9 +6,9 @@
 
 Download the native SwiftUI app and choose a model in the built-in model manager. Core ML and Metal process frames locally on your Apple silicon Mac. No Python setup or compilation is required.
 
-![Depth Studio for macOS showing a plaza and fountain beside the color depth map estimated by Depth Pro 2 B](docs/images/depth-studio-depth-pro-2-en.webp)
+![Birds fly over a plaza in the original video on the left and the Depth Pro 2 S depth map on the right](docs/images/depth-studio-live-en.gif)
 
-*Compare mode in Depth Studio. A test build used [Apple’s sample photo](https://github.com/apple-aiml-research/ml-depth-pro-2/blob/aa389cbb0b74341664ed663a0966c859905cd6c0/assets/example.jpg) as a camera frame. Depth Pro 2 B (1280 × 720) estimated a depth of 11.69 m at the pin on the fountain.*
+*We replayed [Apple’s sample video](https://github.com/apple-aiml-research/ml-depth-pro-2/blob/aa389cbb0b74341664ed663a0966c859905cd6c0/assets/example.mp4) at its original speed through Depth Studio’s live pipeline. Depth Pro 2 S ran at 640 × 360. The fountain appears in warm colors and the more distant buildings in blue. The GIF loops at about 15 fps.*
 
 Depth Studio is an independent research app based on the [upstream Swift demo](https://github.com/apple-aiml-research/ml-depth-pro-2/tree/aa389cbb0b74341664ed663a0966c859905cd6c0/demo). It is not affiliated with or endorsed by Apple.
 
@@ -21,6 +21,10 @@ Depth Studio is an independent research app based on the [upstream Swift demo](h
 3. Choose your camera, model and resolution. Start with **S at 640 × 360**. Press **Start** and allow camera access. The globe menu in standby switches between English, Simplified Chinese and the system default.
 
 Drag the divider to resize the two views. Double-click it to restore equal widths. Hover to inspect estimated depth in meters along the camera axis. Click to pin a pixel, then click again to clear it. A pin stays at the same image position as objects move. Values are estimates and can drift with focal length or scene content.
+
+![Depth Studio for macOS showing a plaza and fountain beside the color depth map estimated by Depth Pro 2 B](docs/images/depth-studio-depth-pro-2-en.webp)
+
+*Compare mode in Depth Studio. A test build used [Apple’s sample photo](https://github.com/apple-aiml-research/ml-depth-pro-2/blob/aa389cbb0b74341664ed663a0966c859905cd6c0/assets/example.jpg) as a camera frame. Depth Pro 2 B (1280 × 720) estimated a depth of 11.69 m at the pin on the fountain.*
 
 | Action | Shortcut |
 | --- | --- |
