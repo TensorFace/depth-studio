@@ -11,7 +11,7 @@ Depth Studio 是独立开发的科研预览工具，与 Apple 无隶属关系，
 | Files in Sources/ | Changes / 改动 |
 | --- | --- |
 | DepthStream, GPU, MetricDepth, Metrics, ModelRunner, Preprocess | Unmodified / 原样保留 |
-| Camera, FieldOfView, Worker | Capture lifecycle, FoV resources and worker shutdown / 相机生命周期、视场角资源与线程退出 |
+| Camera, FieldOfView, Worker | Capture lifecycle, FoV resources, file focal estimation and worker shutdown / 相机生命周期、视场角资源、文件焦距估计与线程退出 |
 | Render, Resolution | Metal composition, viewport and resolution selection / Metal 渲染、视口与分辨率选择 |
 | Turbo, Render | Turbo polynomial adapted for Swift and Metal. Copyright 2019 Google LLC, Apache 2.0 / Turbo 配色公式的 Swift 和 Metal 实现 |
 

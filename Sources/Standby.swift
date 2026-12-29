@@ -3,10 +3,11 @@ import SwiftUI
 
 struct Standby: View {
     @ObservedObject var s: Session
+    @EnvironmentObject var files: MediaSession
     private let accent = Color(red: 0.32, green: 0.89, blue: 0.81)
     var body: some View {
         GeometryReader { geo in
-            let short = geo.size.height < 380
+            let short = geo.size.height < 400
             let width = min(610, geo.size.width - 48)
             ZStack {
                 RadialGradient(
@@ -17,15 +18,15 @@ struct Standby: View {
                 )
                 VStack(spacing: short ? 13 : 22) {
                     VStack(spacing: short ? 6 : 9) {
-                        if !short {
+                        if !short && s.problem == nil {
                             Image(nsImage: NSApp.applicationIconImage)
                                 .resizable().interpolation(.high).frame(width: 82, height: 82)
                                 .accessibilityHidden(true)
                         }
-                        Text(tr("Live depth preview")).font(.system(size: short ? 21 : 25, weight: .semibold))
+                        Text(tr("Depth preview")).font(.system(size: short ? 21 : 25, weight: .semibold))
                         Text(
                             s.ready
-                                ? tr("Camera off. Press Start to load the model.")
+                                ? tr("Drop an image or video here, or start the camera.")
                                 : tr("Download S and the focal length model to begin (148 MB).")
                         ).font(.system(size: 13)).foregroundStyle(.secondary)
                     }
@@ -100,20 +101,28 @@ struct Standby: View {
                                 }
                             }.frame(maxWidth: width)
                         }
-                        Button {
-                            s.start()
-                        } label: {
-                            HStack(spacing: 9) {
-                                Image(systemName: "play.fill").font(.system(size: 12))
-                                Text(tr("Start")).font(.system(size: 15, weight: .semibold))
-                            }.foregroundStyle(.black).frame(width: 172, height: 42)
-                                .background(accent, in: Capsule()).contentShape(Capsule())
-                        }.buttonStyle(.plain).help(tr("Start  ⌘↩")).disabled(!s.canStart).opacity(
-                            s.canStart ? 1 : 0.45)
+                        HStack(spacing: 10) {
+                            launch(tr("Start camera"), "video.fill", primary: true) { s.start() }
+                                .disabled(!s.canStart).opacity(s.canStart ? 1 : 0.45).help(tr("Start  ⌘↩"))
+                            launch(tr("Open image"), "photo") { files.choose(s, kind: .image) }
+                            launch(tr("Open video"), "film") { files.choose(s, kind: .video) }
+                        }.frame(width: width)
+
                     }
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+    }
+    private func launch(_ text: String, _ symbol: String, primary: Bool = false, action: @escaping () -> Void)
+        -> some View
+    {
+        Button(action: action) {
+            Label(text, systemImage: symbol).font(.system(size: 14, weight: .semibold)).lineLimit(1)
+                .foregroundStyle(primary ? Color.black : Color.white)
+                .frame(maxWidth: .infinity, minHeight: 43)
+                .background(primary ? accent : Color.white.opacity(0.10), in: Capsule())
+                .contentShape(Capsule())
+        }.buttonStyle(.plain)
     }
     private func choice<Items: View>(
         _ title: String, _ value: String, _ icon: String,

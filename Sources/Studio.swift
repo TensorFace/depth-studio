@@ -2,8 +2,8 @@ import AVFoundation
 import MetalKit
 import SwiftUI
 
-private let accent = Color(red: 0.32, green: 0.89, blue: 0.81)
-private let panel = Color(red: 0.093, green: 0.10, blue: 0.12)
+let accent = Color(red: 0.32, green: 0.89, blue: 0.81)
+let panel = Color(red: 0.093, green: 0.10, blue: 0.12)
 private var modes: [String] { [tr("Compare"), tr("Depth"), tr("Overlay")] }
 private let symbols = ["rectangle.split.2x1", "square.3.layers.3d", "square.2.layers.3d"]
 private let spectrum: [Color] = (0...32).map { n in
@@ -12,6 +12,15 @@ private let spectrum: [Color] = (0...32).map { n in
 }
 
 final class Delegate: NSObject, NSApplicationDelegate {
+    weak var media: MediaSession?
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let media, media.progress != nil else { return .terminateNow }
+        Task { @MainActor in
+            await media.cancelAndWait()
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     func applicationWillTerminate(_ notification: Notification) {
         CompiledPackage.removeAll()
@@ -22,41 +31,84 @@ final class Delegate: NSObject, NSApplicationDelegate {
 @main struct DepthStudio: App {
     @NSApplicationDelegateAdaptor(Delegate.self) var delegate
     @StateObject private var session = Session()
+    @StateObject private var files = MediaSession()
     @AppStorage(Language.preference) private var language = Language.system.rawValue
     var body: some Scene {
         Window("Depth Studio", id: "viewer") {
-            Viewer(s: session, language: language)
+            StudioRoot(camera: session, files: files, language: language)
                 .preferredColorScheme(.dark)
-                .onAppear { session.prepare() }
-                .onDisappear { session.close() }
+                .onAppear {
+                    delegate.media = files
+                    session.prepare()
+                }
+                .onDisappear {
+                    files.cancelExport()
+                    files.close()
+                    session.close()
+                }
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentMinSize)
         .defaultSize(width: 1120, height: 470)
         .commands {
-            CommandMenu(tr("Preview")) {
-                ForEach(0..<3, id: \.self) { i in
-                    Button(modes[i]) { session.mode = i }.keyboardShortcut(
-                        KeyEquivalent(Character(String(i + 1))), modifiers: [])
+            CommandGroup(replacing: .newItem) {
+                Button(tr("Open image or video…")) { files.choose(session) }
+                    .keyboardShortcut("o", modifiers: .command).disabled(
+                        !session.idle || session.manager || files.progress != nil)
+                if files.active {
+                    Button(tr("Export current view…")) {
+                        files.save(files.video ? .movie : .png, view: files.mode)
+                    }
+                    .keyboardShortcut("e", modifiers: .command).disabled(!files.canSave)
+                    Button(tr("Back to Standby")) { files.close() }.keyboardShortcut(
+                        "w", modifiers: [.command, .shift]
+                    )
+                    .disabled(files.progress != nil)
                 }
-                Divider()
-                Button(tr("Models")) { session.manager = true }.keyboardShortcut(
-                    "m", modifiers: [.command, .shift])
-                Button(tr("Reset Split")) { session.finishSplit(0.5) }.keyboardShortcut("0", modifiers: [.command])
-                Button(tr("Start")) { session.start() }.keyboardShortcut(.return, modifiers: .command).disabled(
-                    !session.canStart || session.manager)
-                Button(tr("Stop Preview")) { session.stop() }.keyboardShortcut(".", modifiers: .command).disabled(
-                    !session.active)
-                Button(session.paused ? tr("Resume Preview") : tr("Pause Camera")) { session.togglePause() }
-                    .keyboardShortcut(.space, modifiers: []).disabled(!session.running)
-                Button(tr("Calibrate Colors")) { session.calibrate() }.keyboardShortcut("c", modifiers: [])
-                    .disabled(!session.running || session.paused)
-                Button(tr("Re-estimate Focal Length")) { session.calibrate(focus: true) }.keyboardShortcut(
-                    "f", modifiers: []
-                ).disabled(!session.running || session.paused)
-                Button(tr("Clear Pin")) { session.pin = nil }.keyboardShortcut("x", modifiers: [])
-                Toggle(tr("Mirror"), isOn: $session.mirror).keyboardShortcut("m", modifiers: [])
-                Toggle(tr("Grayscale"), isOn: $session.gray).keyboardShortcut("g", modifiers: [])
+            }
+            CommandMenu(tr("Preview")) {
+                if files.active {
+                    ForEach(Composition.allCases, id: \.rawValue) { mode in
+                        Button(mode.title) { files.mode = mode }.keyboardShortcut(
+                            KeyEquivalent(Character(String(mode.rawValue + 1))), modifiers: [])
+                    }
+                    Divider()
+                    Button(tr("Play / pause")) { files.togglePlayback() }.keyboardShortcut(.space, modifiers: [])
+                        .disabled(!files.video)
+                    Button(tr("Previous frame")) { files.step(-1) }.keyboardShortcut(.leftArrow, modifiers: [])
+                        .disabled(!files.video)
+                    Button(tr("Next frame")) { files.step(1) }.keyboardShortcut(.rightArrow, modifiers: [])
+                        .disabled(!files.video)
+                    Button(tr("Reset Split")) { files.split = 0.5 }.keyboardShortcut("0", modifiers: .command)
+                    Button(tr("Clear Pin")) { files.pin = nil }.keyboardShortcut("x", modifiers: [])
+                    Toggle(tr("Grayscale"), isOn: $files.gray).keyboardShortcut("g", modifiers: [])
+                } else {
+                    ForEach(0..<3, id: \.self) { i in
+                        Button(modes[i]) { session.mode = i }.keyboardShortcut(
+                            KeyEquivalent(Character(String(i + 1))), modifiers: [])
+                    }
+                    Divider()
+                    Button(tr("Models")) { session.manager = true }.keyboardShortcut(
+                        "m", modifiers: [.command, .shift])
+                    Button(tr("Reset Split")) { session.finishSplit(0.5) }.keyboardShortcut(
+                        "0", modifiers: [.command])
+                    Button(tr("Start")) { session.start() }.keyboardShortcut(.return, modifiers: .command)
+                        .disabled(
+                            !session.canStart || session.manager)
+                    Button(tr("Stop Preview")) { session.stop() }.keyboardShortcut(".", modifiers: .command)
+                        .disabled(
+                            !session.active)
+                    Button(session.paused ? tr("Resume Preview") : tr("Pause Camera")) { session.togglePause() }
+                        .keyboardShortcut(.space, modifiers: []).disabled(!session.running)
+                    Button(tr("Calibrate Colors")) { session.calibrate() }.keyboardShortcut("c", modifiers: [])
+                        .disabled(!session.running || session.paused)
+                    Button(tr("Re-estimate Focal Length")) { session.calibrate(focus: true) }.keyboardShortcut(
+                        "f", modifiers: []
+                    ).disabled(!session.running || session.paused)
+                    Button(tr("Clear Pin")) { session.pin = nil }.keyboardShortcut("x", modifiers: [])
+                    Toggle(tr("Mirror"), isOn: $session.mirror).keyboardShortcut("m", modifiers: [])
+                    Toggle(tr("Grayscale"), isOn: $session.gray).keyboardShortcut("g", modifiers: [])
+                }
             }
         }
     }

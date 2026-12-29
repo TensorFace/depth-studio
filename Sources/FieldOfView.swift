@@ -174,3 +174,15 @@ final class FieldOfView: @unchecked Sendable {
         return SIMD2(fov[0].doubleValue, fov[1].doubleValue)
     }
 }
+
+extension FieldOfView {
+    /// For a file-only estimator, wait for this sample before decoding the next one.
+    func fileFocalPixels(_ frame: CVPixelBuffer) throws -> Double {
+        try resize(frame)
+        let fov = try predict()
+        let cropHeight = min(CVPixelBufferGetHeight(frame), CVPixelBufferGetWidth(frame) * 9 / 16)
+        let pixels = 0.5 * Double(cropHeight) / tan(fov.y * .pi / 360)
+        guard pixels.isFinite && pixels > 0 else { throw DemoError(tr("Could not estimate focal length.")) }
+        return pixels
+    }
+}
