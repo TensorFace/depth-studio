@@ -1,0 +1,13 @@
+.DS_Store
+.build/
+*.app/
+*.dmg
+*.zip
+*.pkg
+*.log
+*.mlmodel*
+*.mlpackage/
+*.pt
+*.bin
+*.xcuserstate
+xcuserdata/
