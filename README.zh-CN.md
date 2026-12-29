@@ -1,9 +1,16 @@
-<p align="center"><img src="Resources/Icon.png" width="96" alt="Depth Studio"></p>
-<h1 align="center">Depth Studio</h1>
-<p align="center">在 Apple 芯片 Mac 上实时预览单目深度 · SwiftUI · Core ML · Metal</p>
-<p align="center"><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="https://github.com/TensorFace/depth-studio/releases/latest">下载 Mac 版</a></p>
+<p align="center"><img src="Resources/Icon.png" width="80" alt="Depth Studio"></p>
+<h1 align="center">Depth Studio · Mac 实时单目深度估计</h1>
+<p align="center"><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="https://github.com/TensorFace/depth-studio/releases/latest"><strong>下载 macOS 版</strong></a></p>
 
-把摄像头原图和深度图并排放在一起，暂停后就能查看物体边缘或某一点的估计深度。Depth Studio 是基于 [Depth Pro 2 Swift 示例](https://github.com/apple-aiml-research/ml-depth-pro-2/tree/aa389cbb0b74341664ed663a0966c859905cd6c0/demo) 独立开发的 macOS 科研工具。
+**Depth Studio 是一款基于 [Apple Depth Pro 2 模型](https://github.com/apple-aiml-research/ml-depth-pro-2) 开发的原生 macOS App，可直接下载使用。** 只用一个普通摄像头，就能并排查看实时原图和深度图。暂停后点击画面上的任意一点，即可查看以米为单位的估计深度。
+
+打开 App，下载基础模型即可开始预览，无需配置 Python 环境或自行编译。界面采用 SwiftUI，Core ML 和 Metal 在 Apple 芯片 Mac 上本地处理画面。
+
+![Depth Studio 在 macOS 上并排显示广场喷泉原图和 Depth Pro 2 B 估算的彩色深度图](docs/images/depth-studio-depth-pro-2-zh-CN.webp)
+
+*Depth Studio 对照模式截图。测试版将 [Apple 仓库的示例照片](https://github.com/apple-aiml-research/ml-depth-pro-2/blob/aa389cbb0b74341664ed663a0966c859905cd6c0/assets/example.jpg) 作为相机帧输入，右侧是 Depth Pro 2 B 生成的深度图。分辨率为 1280 × 720 时，喷泉标记处的估计深度为 11.69 米。*
+
+Depth Studio 是基于[上游 Swift 示例](https://github.com/apple-aiml-research/ml-depth-pro-2/tree/aa389cbb0b74341664ed663a0966c859905cd6c0/demo) 独立开发的科研工具，与 Apple 无隶属关系，未经 Apple 背书。
 
 > **模型仅限研究用途。** [Apple 模型许可](Licenses/LICENSE_MODEL)仅允许非商业科学研究和学术开发，禁止产品开发及商业使用。下载或使用模型前请阅读原文。
 

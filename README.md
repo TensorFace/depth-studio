@@ -1,9 +1,16 @@
-<p align="center"><img src="Resources/Icon.png" width="96" alt="Depth Studio"></p>
-<h1 align="center">Depth Studio</h1>
-<p align="center">Live monocular depth on Apple silicon · SwiftUI · Core ML · Metal</p>
-<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/TensorFace/depth-studio/releases/latest">Download for Mac</a></p>
+<p align="center"><img src="Resources/Icon.png" width="80" alt="Depth Studio"></p>
+<h1 align="center">Depth Studio · Real-time depth estimation for Mac</h1>
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/TensorFace/depth-studio/releases/latest"><strong>Download for macOS</strong></a></p>
 
-Compare a live camera feed with a depth map, then pause and inspect an edge or a point in the scene. Depth Studio is an independent macOS research viewer built on the [Depth Pro 2 Swift demo](https://github.com/apple-aiml-research/ml-depth-pro-2/tree/aa389cbb0b74341664ed663a0966c859905cd6c0/demo).
+**Depth Studio is a ready-to-use macOS app built with [Apple’s Depth Pro 2 model](https://github.com/apple-aiml-research/ml-depth-pro-2).** Use a single webcam to see a live depth map alongside the original image. Pause the preview and click a point to estimate its depth in meters.
+
+Download the native SwiftUI app and choose a model in the built-in model manager. Core ML and Metal process frames locally on your Apple silicon Mac. No Python setup or compilation is required.
+
+![Depth Studio for macOS showing a plaza and fountain beside the color depth map estimated by Depth Pro 2 B](docs/images/depth-studio-depth-pro-2-en.webp)
+
+*Compare mode in Depth Studio. A test build used [Apple’s sample photo](https://github.com/apple-aiml-research/ml-depth-pro-2/blob/aa389cbb0b74341664ed663a0966c859905cd6c0/assets/example.jpg) as a camera frame. Depth Pro 2 B (1280 × 720) estimated a depth of 11.69 m at the pin on the fountain.*
+
+Depth Studio is an independent research app based on the [upstream Swift demo](https://github.com/apple-aiml-research/ml-depth-pro-2/tree/aa389cbb0b74341664ed663a0966c859905cd6c0/demo). It is not affiliated with or endorsed by Apple.
 
 > **Research use only.** The [Apple model license](Licenses/LICENSE_MODEL) limits the models to non-commercial scientific research and academic development. It excludes product development and commercial use. Review the terms before downloading or using any model.
 
